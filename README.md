@@ -1,15 +1,15 @@
 # toy-svg-editor
 
-Standalone Next.js demo app for the [`cone-editor`](../cone_editor) React component library. Use it to interactively tweak a toy's shape, stroke, and fill color, then copy the generated SVG to the clipboard.
+Standalone Next.js demo app for the [`cone-editor`](https://github.com/Klice/toy-editor) React component library. Use it to interactively tweak a toy's shape, stroke, and fill color, then copy the generated SVG to the clipboard.
 
 It exists so the component can be built, demoed, and shared without any extra dependencies from the larger Toy Gallery app.
 
 ## Stack
 
-- Next.js 16 (App Router, Turbopack, static export)
+- Next.js 16 (App Router, static export)
 - React 19.2
 - Tailwind CSS 4
-- `cone-editor` — linked as `file:../cone_editor` so local changes to the library are picked up without republishing
+- `cone-editor` — pulled from GitHub as `"cone-editor": "github:Klice/toy-editor"`, so a fresh `npm install` always builds against the editor's `main`
 - `react-colorful` — hex color pickers
 
 ## Develop
@@ -28,16 +28,13 @@ make build        # static export to ./out
 
 - `app/page.tsx` — the demo UI (color pickers, width/stroke sliders, copy button, the `<ToyEditor />`).
 - `app/globals.css` — imports Tailwind and `cone-editor/styles.css`.
-- `next.config.ts` — static export + Turbopack `root: ..` so the sibling `cone_editor/` is inside the workspace root.
 
 ## CI
 
-`../.github/workflows/toy-svg-editor.yml` (at the monorepo root) runs `lint`, `typecheck`, and `build` on PRs and pushes to `main` that touch `toy-svg-editor/` or `cone_editor/`.
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs `lint`, `typecheck`, and `build` on every PR and on pushes to `main`.
 
 ## Deploy
 
-Ships as a multi-stage [`Dockerfile`](Dockerfile) — deploy with **Build Pack = Dockerfile** and this folder as the app's base directory.
+Ships as a multi-stage [`Dockerfile`](Dockerfile) — deploy with **Build Pack = Dockerfile**.
 
-The Docker build can't `COPY` the sibling `cone_editor/` (outside the build context), so stage 1 clones `github.com/Klice/toy-editor` fresh, builds it, and stage 2 copies the result to `/cone_editor` — exactly where `file:../cone_editor` resolves from `/app`. Stage 3 serves the static export with [`serve`](https://www.npmjs.com/package/serve).
-
-The live demo therefore always tracks `main` of `cone_editor`, independent of the submodule pin in this repo.
+`npm ci` in stage 1 fetches `cone-editor` from GitHub directly (the `github:Klice/toy-editor` dep), so the live demo always tracks the editor's `main`. To pin the demo to a specific editor version, replace the `cone-editor` value in `package.json` with `github:Klice/toy-editor#<tag-or-sha>`.

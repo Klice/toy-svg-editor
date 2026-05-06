@@ -1,25 +1,19 @@
 # syntax=docker/dockerfile:1.7
 
-# ----- Stage 1: fetch + build cone_editor (the library) ------------------
-FROM node:22-alpine AS cone_editor
-WORKDIR /cone_editor
-RUN apk add --no-cache git
-RUN git clone --depth=1 https://github.com/Klice/toy-editor.git . \
- && npm ci \
- && npm run build
-
-# ----- Stage 2: install + build the Next.js demo ------------------------
+# ----- Stage 1: install + build the Next.js demo ------------------------
+# `cone-editor` is pulled straight from GitHub via the npm `github:` dep
+# in package.json, so no separate clone step is needed — `npm ci` does
+# it as part of dependency install. `git` has to be present in the
+# image for npm to fetch the GitHub source.
 FROM node:22-alpine AS builder
-# Place the built cone_editor at the sibling path the demo's package.json
-# expects: `file:../cone_editor`, and /app/../cone_editor = /cone_editor.
-COPY --from=cone_editor /cone_editor /cone_editor
+RUN apk add --no-cache git
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
 COPY . .
 RUN npm run build
 
-# ----- Stage 3: runtime (serves the static export) ----------------------
+# ----- Stage 2: runtime (serves the static export) ----------------------
 FROM node:22-alpine AS runner
 WORKDIR /app
 RUN apk add --no-cache curl \
