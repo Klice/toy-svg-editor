@@ -38,7 +38,8 @@ export function ExportMenu({ svgRef }: Props) {
     clone.setAttribute("width", String(width));
     clone.setAttribute("height", String(Math.round(width * aspect)));
     clone.removeAttribute("style");
-    return `<?xml version="1.0" encoding="UTF-8"?>\n${clone.outerHTML}`;
+    const xml = new XMLSerializer().serializeToString(clone);
+    return `<?xml version="1.0" encoding="UTF-8"?>\n${xml}`;
   };
 
   const handleCopy = async () => {

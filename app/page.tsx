@@ -1,6 +1,6 @@
 "use client";
 
-import { ToyEditor } from "cone-editor";
+import { ThumbnailRender, ToyEditor, useToyStore } from "cone-editor";
 import { useRef, useState } from "react";
 
 import { ColorSwatch } from "@/components/ColorSwatch";
@@ -19,7 +19,12 @@ export default function Home() {
     borderColor: "#000000",
     color: "#add8e6",
   });
-  const ref = useRef<SVGSVGElement>(null);
+  const exportRef = useRef<SVGSVGElement>(null);
+
+  const sections = useToyStore((s) => s.sections);
+  const topShape = useToyStore((s) => s.topShape);
+  const bottomShape = useToyStore((s) => s.bottomShape);
+  const exportToy = { sections, topShape, bottomShape };
 
   const setColor = (color: string) => setStyle((s) => ({ ...s, color }));
   const setBorderColor = (borderColor: string) => setStyle((s) => ({ ...s, borderColor }));
@@ -34,7 +39,7 @@ export default function Home() {
             Showcase for the <code className="font-mono">cone-editor</code> React component.
           </p>
         </div>
-        <ExportMenu svgRef={ref} />
+        <ExportMenu svgRef={exportRef} />
       </header>
 
       <div className="mb-4 flex flex-wrap items-center gap-5">
@@ -44,7 +49,28 @@ export default function Home() {
       </div>
 
       <div className="h-[640px] overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-sm">
-        <ToyEditor style={style} ref={ref} unit={{ id: "mm", factor: 1, decimals: 0 }} />
+        <ToyEditor style={style} unit={{ id: "mm", factor: 1, decimals: 0 }} />
+      </div>
+
+      <div
+        aria-hidden
+        style={{
+          position: "absolute",
+          width: 1,
+          height: 1,
+          left: -10000,
+          top: -10000,
+          overflow: "hidden",
+          pointerEvents: "none",
+        }}
+      >
+        <ThumbnailRender
+          toy={exportToy}
+          scaleFactor={1}
+          style={style}
+          ref={exportRef}
+          fixed
+        />
       </div>
     </main>
   );
